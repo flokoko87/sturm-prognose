@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sturm-Prognose">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Sturm Graz Saisonprognose</title>
+<meta name="claude:search" content="Monte-Carlo-Saisonprognose für die österreichische Fußball-Bundesliga 2026/27 mit Fokus auf Sturm Graz. Zeigt Wahrscheinlichkeiten für Meistertitel, Meistergruppe, Europacup und Abstieg, Platzverteilung, Punkteprognose und den Verlauf über die Saison. Mit Was-wäre-wenn-Rechner für offene Spiele, ähnlich wie Football meets Data oder FiveThirtyEight-Prognosen. Schwarz-weißes Layout mit gelbem Akzent.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#eee);--mut:light-dark(#5f5f5f,#a3a3a3);--line:light-dark(#e3e3e0,#2c2c2c);--card:light-dark(#f3f3f1,#1c1c1c);--blk:#0b0b0b;--acc:#ffe600;--accInk:light-dark(#8a6d00,#ffe600);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--seq:light-dark(37,125,224);--up:light-dark(#0a7a2a,#4cc36b);--dn:light-dark(#c0392b,#ef6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding-bottom:env(safe-area-inset-bottom);background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(28px,5vw,40px)}
+.w{max-width:1240px;margin:0 auto;padding:0 max(clamp(16px,4vw,32px),env(safe-area-inset-left))}
+section{padding:40px 0;border-top:1px solid var(--line)}
+.lead{color:var(--mut);max-width:68ch;margin:8px 0 20px}
+.scroll{overflow-x:auto}
+button,select,input{font:inherit;font-size:16px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#tip{position:fixed;pointer-events:none;z-index:9;background:#111;color:#fff;padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:240px;opacity:0;transition:opacity .1s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="tip" role="status"></div>
+<style>
+.hero{background:var(--blk);color:#f4f4f4;padding:calc(28px + env(safe-area-inset-top)) 0 36px}
+.rl{background:none;border:1px solid #444;color:#ddd;border-radius:8px;min-width:44px;min-height:36px;margin-left:6px;cursor:pointer}
+.hero .top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;color:#bdbdbd;font-size:14px}
+.ttl{display:flex;align-items:center;gap:clamp(12px,3vw,20px);margin:14px 0 6px}
+.ttl img{height:clamp(56px,13vw,92px);width:auto;flex:none}
+@media(max-width:600px){.ttl{flex-direction:column;align-items:flex-start;gap:10px}.ttl img{height:76px}}
+.hero h1{font-size:clamp(34px,6.4vw,54px);margin:0;max-width:22ch}
+.hero .sub{color:#c9c9c9;max-width:62ch;margin:0 0 22px}
+.hg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:stretch}
+@media(max-width:820px){.hg{grid-template-columns:minmax(0,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#2a2a2a;border:2px solid #2a2a2a;border-radius:10px;overflow:hidden}
+.tile{background:#151515;padding:14px 16px}
+.tile b{display:block;font:700 clamp(36px,7vw,52px)/1 "Barlow Condensed",sans-serif;color:#fff}
+.tile.k b{color:var(--acc)}
+.tile span{font-size:14px;color:#bdbdbd}
+.tile i{font-style:normal;font-size:13px;display:block;margin-top:4px;color:#9a9a9a}
+.tile i.u{color:#6fd38a}.tile i.d{color:#ff8a7a}
+.posw{background:#151515;border-radius:10px;padding:16px;display:flex;flex-direction:column}
+.posw h3{font-size:22px;color:#fff}
+.posw p{margin:2px 0 10px;font-size:14px;color:#bdbdbd}
+.pbars{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;min-height:180px}
+.pb{display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:default}
+.pb div{background:#fff;border-radius:4px 4px 0 0;min-height:2px}
+.pb.mg div{background:var(--acc)}
+.pb small{display:block;text-align:center;font-size:12px;color:#bdbdbd;margin-top:4px}
+.pb em{font-style:normal;font-size:12px;text-align:center;color:#eee;margin-bottom:3px}
+.plab{display:grid;grid-template-columns:1fr 1fr;font-size:12px;color:#9a9a9a;border-top:1px solid #333;margin-top:6px;padding-top:4px}
+.plab span:last-child{text-align:right}
+.status{font-size:14px;color:#bdbdbd;margin-top:14px;min-height:1.4em}
+</style>
+<header class="hero"><div class="w">
+ <div class="top"><span>ADMIRAL Bundesliga 2026/27 · Monte-Carlo-Prognose</span><span><span id="stand">Daten werden geladen …</span> <button id="reload" class="rl" aria-label="Neu laden">↻</button></span></div>
+ <div class="ttl"><img id="logo" src="logo.png" alt="" onerror="this.remove()"><h1 id="title">Sturm Graz: Wohin führt die Saison?</h1></div>
+ <p class="sub" id="sub">Alle offenen Spiele 10.000-mal simuliert, inklusive Teilung in Meister- und Qualifikationsgruppe und Europacup-Play-off.</p>
+ <div class="hg">
+  <div class="tiles" id="tiles"></div>
+  <div class="posw"><h3>Endplatzierung Sturm</h3><p>Wahrscheinlichkeit je Tabellenplatz nach 32 Runden</p><div class="pbars" id="pbars"></div><div class="plab"><span>Meistergruppe 1–6</span><span>Qualigruppe 7–12</span></div></div>
+ </div>
+ <div class="status" id="status">Simulation läuft …</div>
+</div></header>
+
+<style>
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600;cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+td.tm{font-weight:600}
+tr.st td{background:color-mix(in srgb,var(--acc) 28%,transparent)}
+tr.cut td{border-bottom:2px solid var(--ink)}
+.dl{font-size:12px;margin-left:4px}.dl.u{color:var(--up)}.dl.d{color:var(--dn)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<section id="liga"><div class="w">
+ <h2>Die ganze Liga</h2>
+ <p class="lead">Tippe auf eine Spaltenüberschrift zum Sortieren. Die Linie trennt die aktuelle Meistergruppe von der Qualifikationsgruppe. Sind im Was-wäre-wenn Ergebnisse gesetzt, steht die Veränderung gegenüber der Basisprognose klein daneben.</p>
+ <div class="scroll"><table id="tbl"><thead><tr><th data-k="n">Team</th><th data-k="p">Pkt jetzt</th><th data-k="e">Ø Pkt Ende</th><th data-k="m">Meister</th><th data-k="t">Top 6</th><th data-k="c">Europacup</th><th data-k="a">Abstieg</th></tr></thead><tbody></tbody></table></div>
+ <p class="note">Europacup = Platz 1 oder 2 der Meistergruppe oder Sieger des Europacup-Play-offs (Platz 3 und 4 der Meistergruppe, Platz 1 der Qualigruppe). Der ÖFB-Cup ist nicht modelliert.</p>
+</div></section>
+
+<style>
+.hm{display:grid;grid-template-columns:minmax(64px,1.4fr) repeat(12,minmax(0,1fr));gap:2px;font-size:clamp(11px,2.6vw,13px);font-variant-numeric:tabular-nums}
+.hm div{padding:6px 0;text-align:center;border-radius:3px}
+.hm .h{color:var(--mut)}
+.hm .n{text-align:left;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.hm .n.st{color:var(--accInk)}
+.hm .c{color:var(--ink)}
+.hm .c.hi{color:#fff}
+.hm .sep{grid-column:8}
+</style>
+<section id="plaetze"><div class="w">
+ <h2>Platzverteilung</h2>
+ <p class="lead">Jede Zeile zeigt, wie oft ein Team in der Simulation auf welchem Endplatz landet. Je dunkler das Feld, desto wahrscheinlicher.</p>
+ <div class="scroll"><div class="hm" id="hm"></div></div>
+</div></section>
+
+<style>
+.rg{display:grid;grid-template-columns:minmax(92px,150px) minmax(0,1fr) 56px;gap:6px 10px;align-items:center;font-size:14px}
+.rg .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg .n.st{color:var(--accInk)}
+.trk{position:relative;height:22px;background:var(--card);border-radius:4px}
+.trk .r{position:absolute;top:4px;bottom:4px;background:color-mix(in srgb,var(--s1) 45%,transparent);border-radius:4px}
+.trk .md{position:absolute;top:0;bottom:0;width:3px;background:var(--s1);border-radius:2px}
+.trk .now{position:absolute;top:2px;bottom:2px;width:2px;background:var(--ink)}
+.rg .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.ax{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin:0 0 12px}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:2px}
+</style>
+<section id="punkte"><div class="w">
+ <h2>Punkteprognose</h2>
+ <p class="lead">Wie viele Punkte jedes Team nach 32 Runden hat. Seit 2026/27 werden die Punkte nach dem Grunddurchgang nicht mehr halbiert, deshalb zählt jeder Punkt voll weiter.</p>
+ <div class="lg"><span><i style="background:color-mix(in srgb,var(--s1) 45%,transparent)"></i>80 % der Fälle (10.–90. Perzentil)</span><span><i style="background:var(--s1);width:4px"></i>Median</span><span><i style="background:var(--ink);width:2px"></i>Punkte jetzt</span></div>
+ <div class="rg" id="rg"></div>
+</div></section>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+select{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#vl{width:100%;height:300px;display:block}
+#vl text{font-size:12px;fill:var(--mut)}
+</style>
+<section id="verlauf"><div class="w">
+ <h2>Verlauf über die Saison</h2>
+ <p class="lead">Nach jeder Runde neu berechnet: Stärken nur aus den Spielen bis dahin, dann 10.000 Simulationen. So sieht man, ab wann eine Saison kippt.</p>
+ <div class="ctl"><select id="vteam" aria-label="Team wählen"></select></div>
+ <div class="lg" id="vlg"></div>
+ <svg id="vl" role="img" aria-label="Verlauf der Wahrscheinlichkeiten"></svg>
+</div></section>
+
+<style>
+.wi{display:grid;gap:8px}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;background:var(--card);border-radius:8px}
+.mt .t{font-weight:600}
+.mt .t small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.seg{display:flex;gap:4px}
+.seg button{min-width:44px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 8px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pr{grid-column:1/-1;display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px}
+.pr i{display:block}
+.rh{font:700 20px "Barlow Condensed",sans-serif;margin:14px 0 2px}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tabs{display:flex;gap:4px}
+</style>
+<section id="waswaere"><div class="w">
+ <h2>Was wäre, wenn …</h2>
+ <p class="lead">Lege Ergebnisse offener Spiele im Grunddurchgang fest und simuliere neu. Ein Sieg zählt als 1:0, ein Remis als 1:1. Die Balken zeigen die Modellwahrscheinlichkeit für Heimsieg, Remis und Auswärtssieg.</p>
+ <div class="ctl"><div class="tabs seg" role="group" aria-label="Spiele filtern"><button id="fS" aria-pressed="true">Sturm-Spiele</button><button id="fA" aria-pressed="false">Alle offenen</button></div><button class="btn" id="run">Neu simulieren</button><button class="btn g" id="rst">Zurücksetzen</button></div>
+ <div class="lg"><span><i style="background:var(--s1)"></i>Heimsieg</span><span><i style="background:var(--line)"></i>Remis</span><span><i style="background:var(--s2)"></i>Auswärtssieg</span></div>
+ <div class="wi" id="wi"></div>
+</div></section>
+
+<style>
+.sg{display:grid;grid-template-columns:minmax(92px,150px) minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center;font-size:14px}
+.sg .h{font-size:13px;color:var(--mut)}
+.bb{display:flex;align-items:center;gap:6px}
+.bb span{flex:1;height:16px;background:var(--card);border-radius:4px;overflow:hidden}
+.bb i{display:block;height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.bb.df i{background:var(--s3)}
+.bb b{width:2.6em;text-align:right;font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
+</style>
+<section id="staerke"><div class="w">
+ <h2>Wie stark sind die Teams?</h2>
+ <p class="lead">Dixon-Coles-Schätzung aus allen Spielen seit August 2025, ältere Spiele zählen weniger (Halbwertszeit rund 100 Tage). Angegeben sind die erwarteten Tore gegen einen durchschnittlichen Gegner auf neutralem Platz.</p>
+ <div class="sg" id="sg"></div>
+</div></section>
+
+<style>
+details{background:var(--card);border-radius:8px;padding:12px 16px;margin-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+footer{padding:28px 0 48px;color:var(--mut);font-size:14px}
+footer a{color:inherit}
+</style>
+<section id="methode"><div class="w">
+ <h2>So rechnet das Modell</h2>
+ <details open><summary>Ablauf in vier Schritten</summary>
+ <ol>
+  <li><b>Stärke schätzen:</b> Jedes Team hat einen Angriffs- und einen Abwehrwert, dazu kommen ein gemeinsamer Heimvorteil und die Dixon-Coles-Korrektur für knappe Ergebnisse (0:0, 1:0, 0:1, 1:1). Grundlage sind die Spiele der Saisonen 2025/26 und 2026/27, zeitlich gewichtet und leicht Richtung Ligamittel gezogen. Das hilft Aufsteiger Lustenau, der aus der Vorsaison keine Bundesligadaten hat.</li>
+  <li><b>Unsicherheit einbauen:</b> Pro Simulationslauf werden die Stärken leicht zufällig gestreut, damit das Modell nicht übersicher wird.</li>
+  <li><b>Saison durchspielen:</b> Die offenen Spiele des Grunddurchgangs werden simuliert, danach wird geteilt (Top 6 / Rest), die Punkte bleiben voll erhalten. Es folgen je 10 Runden in beiden Gruppen und zum Schluss das Europacup-Play-off (Halbfinale Q1 gegen M4 mit Heimrecht für Q1, Finale gegen M3 mit Hin- und Rückspiel, bei Gleichstand Verlängerung und Elfmeterschießen).</li>
+  <li><b>Zählen:</b> 10.000 Durchläufe ergeben die Wahrscheinlichkeiten.</li>
+ </ol></details>
+ <details><summary>Vereinfachungen</summary>
+ <ul>
+  <li>Bei Punktegleichheit entscheiden Tordifferenz und erzielte Tore, danach das Los. Das direkte Duell ist nicht abgebildet.</li>
+  <li>Der ÖFB-Cup-Sieger ist nicht modelliert. Kommt er aus den Europacup-Rängen, verschiebt sich das Play-off.</li>
+  <li>Die Stärken bleiben während einer simulierten Saison fest, Verletzungen und Transfers fließen nicht ein.</li>
+  <li>Laut aktuellen Berichten hat Österreich ab 2027/28 vier statt fünf Europacup-Plätze. Die Definition hier (Platz 1, Platz 2, Play-off-Sieger) folgt dem Play-off-Modus der Liga.</li>
+ </ul></details>
+ <details><summary>Datenquellen</summary>
+ <p>Die Ergebnisse werden einmal täglich automatisch aktualisiert. Quellen sind football-data.co.uk (AUT.csv) und openfootball (github.com/openfootball/austria), dazu kommt die eigene Datei data/results-2026-27.csv im Repository. Sie hat Vorrang, damit Ergebnisse auch manuell nachgetragen oder korrigiert werden können. Der Grundstock bis zur 16. Runde stammt von openfootball und sportschau.de.</p><p>Protokoll des letzten Updates:</p><pre id="dlog" style="font-size:13px;white-space:pre-wrap"></pre></details>
+</div></section>
+<footer><div class="w" id="foot"></div></footer>
+<script src="engine.js"></script>
+<script>
+function start(D) {
+const T = D.teams, n = T.length, I = Object.fromEntries(T.map((t, i) => [t, i]));
+const ST = I['Sturm Graz'];
+const SHORT = { 'Austria Lustenau': 'Lustenau', 'Austria Wien': 'Austria Wien', 'FC Salzburg': 'Salzburg', 'Grazer AK': 'GAK', 'LASK Linz': 'LASK', 'Rapid Wien': 'Rapid', 'SCR Altach': 'Altach', 'SV Ried': 'Ried', 'Sturm Graz': 'Sturm', 'TSV Hartberg': 'Hartberg', 'WSG Tirol': 'WSG Tirol', 'Wolfsberger AC': 'WAC' };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nm = i => esc(SHORT[T[i]] || T[i]);
+const P = { ...D.params, teams: T };
+const played = D.played.map(m => ({ h: I[m.h], a: I[m.a], x: m.x, y: m.y, d: m.d }));
+const SPL = E.split(played, n);
+const rem = D.remaining.map(m => ({ h: I[m.h], a: I[m.a], r: m.r, d: m.d, k: 'r:' + I[m.h] + '-' + I[m.a] }))
+  .concat(SPL.remFin.map(m => ({ h: m.h, a: m.a, r: null, d: null, k: 'f:' + m.h + '-' + m.a })));
+const openCount = SPL.remReg.length + (SPL.groups ? SPL.remFin.length : 60) + 3;
+const ptsNow = new Array(n).fill(0), gdNow = new Array(n).fill(0);
+for (const m of played) { gdNow[m.h] += m.x - m.y; gdNow[m.a] += m.y - m.x; if (m.x > m.y) ptsNow[m.h] += 3; else if (m.x < m.y) ptsNow[m.a] += 3; else { ptsNow[m.h]++; ptsNow[m.a]++; } }
+const byPts = ids => ids.slice().sort((a, b) => ptsNow[b] - ptsNow[a] || gdNow[b] - gdNow[a]);
+const curOrder = SPL.groups ? byPts(SPL.groups[0]).concat(byPts(SPL.groups[1])) : byPts([...Array(n).keys()]);
+const fmtP = v => v === 0 ? '0 %' : v < 0.5 ? '<1 %' : v > 99.5 && v < 100 ? '>99 %' : Math.round(v) + ' %';
+const tip = document.getElementById('tip');
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 14, innerWidth - 250), y = Math.max(8, e.clientY - 60); tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+const hideTip = () => { tip.style.opacity = 0; };
+document.addEventListener('scroll', hideTip, { passive: true });
+
+let base = null, cur = null, fixed = {};
+function summarize(R) {
+  const N = R.n, pct = a => [...a].map(v => 100 * v / N);
+  const q = (i, f) => { let c = 0; const t = f * N; for (let p = 0; p < 140; p++) { c += R.pts[i][p]; if (c >= t) return p; } return 139; };
+  return { m: pct(R.meister), t: pct(R.top6), c: pct(R.euro), a: pct(R.abstieg), e: [...R.ptsSum].map(v => v / N),
+    pos: R.pos.map(r => [...r].map(v => 100 * v / N)), q10: T.map((_, i) => q(i, .1)), q50: T.map((_, i) => q(i, .5)), q90: T.map((_, i) => q(i, .9)) };
+}
+function merge(A, B) {
+  if (!A) return B; A.n += B.n;
+  for (const k of ['meister', 'top6', 'euro', 'playoff', 'abstieg', 'ptsSum']) for (let i = 0; i < n; i++) A[k][i] += B[k][i];
+  for (let i = 0; i < n; i++) { for (let p = 0; p < n; p++) A.pos[i][p] += B.pos[i][p]; for (let p = 0; p < 140; p++) A.pts[i][p] += B.pts[i][p]; }
+  return A;
+}
+function runSim(fx, total, done) {
+  const chunk = 1000; let acc = null, k = 0; const st = document.getElementById('status');
+  const step = () => {
+    const R = E.simulate(P, played, { n: chunk, seed: 1000 + k * 7919, fixed: fx, k: 25 });
+    acc = merge(acc, R); k++;
+    st.textContent = `Simulation läuft … ${(k * chunk).toLocaleString('de-AT')} von ${total.toLocaleString('de-AT')}`;
+    if (k * chunk < total) setTimeout(step, 0); else done(summarize(acc));
+  };
+  setTimeout(step, 20);
+}
+
+// ---------- Hero ----------
+function renderHero() {
+  const S = cur, B = base, nf = Object.keys(fixed).length;
+  const prev = D.verlauf[D.verlauf.length - 2];
+  const d = (k, v, vk) => {
+    if (nf) { const x = v - B[k][ST]; return Math.abs(x) < 0.5 ? '<i>±0 ggü. Basis</i>' : `<i class="${x > 0 ? 'u' : 'd'}">${x > 0 ? '+' : '−'}${Math.abs(x).toFixed(0)} Pp. ggü. Basis</i>`; }
+    const x = v - prev[vk][ST]; return Math.abs(x) < 0.5 ? `<i>±0 seit ${prev.label}</i>` : `<i class="${x > 0 ? 'u' : 'd'}">${x > 0 ? '+' : '−'}${Math.abs(x).toFixed(0)} Pp. seit ${prev.label}</i>`;
+  };
+  const tiles = [['Top 6 (Meistergruppe)', S.t[ST], 't', 'top6', 1], ['Europacup', S.c[ST], 'c', 'euro'], ['Meistertitel', S.m[ST], 'm', 'meister'], ['Abstieg', S.a[ST], 'a', 'abstieg']];
+  document.getElementById('tiles').innerHTML = tiles.map(([l, v, k, vk, key]) => `<div class="tile${key ? ' k' : ''}"><b>${fmtP(v)}</b><span>${l}</span>${d(k, v, vk)}</div>`).join('')
+    + `<div class="tile" style="grid-column:1/-1"><b>${S.e[ST].toFixed(0)} Pkt</b><span>erwartet nach 32 Runden · 80 % der Fälle zwischen ${S.q10[ST]} und ${S.q90[ST]} · jetzt ${ptsNow[ST]} Pkt, Platz ${curOrder.indexOf(ST) + 1}</span></div>`;
+  const pos = S.pos[ST], mx = Math.max(...pos, 1);
+  document.getElementById('pbars').innerHTML = pos.map((v, p) => `<div class="pb${p < 6 ? ' mg' : ''}" data-p="${p}"><em>${v >= 1 ? Math.round(v) : ''}</em><div style="height:${(v / mx * 82).toFixed(1)}%"></div><small>${p + 1}</small></div>`).join('');
+  const t6 = S.t[ST], ec = S.c[ST];
+  document.getElementById('title').textContent = t6 > 85 ? (ec < 20 ? 'Sturm: Meistergruppe fast sicher, Europa nur über Umwege' : 'Sturm: Meistergruppe fast sicher, Europa in Reichweite') : t6 > 50 ? 'Sturm: Kampf um die Meistergruppe' : 'Sturm: Meistergruppe wackelt';
+  const top = [...Array(n).keys()].sort((a, b) => S.m[b] - S.m[a])[0];
+  document.getElementById('sub').textContent = `Nach ${played.filter(m => m.h === ST || m.a === ST).length} Spielen liegt Sturm auf Platz ${curOrder.indexOf(ST) + 1}. Größter Titelfavorit ist ${SHORT[T[top]]} mit ${fmtP(S.m[top])}. Alle ${openCount} offenen Spiele inklusive ${SPL.groups ? 'Finaldurchgang' : 'Meister- und Qualigruppe'} sowie Europacup-Play-off sind 10.000-mal simuliert.`;
+}
+document.getElementById('pbars').addEventListener('pointermove', e => { const b = e.target.closest('.pb'); if (!b) return hideTip(); const p = +b.dataset.p; showTip(e, `<b>Platz ${p + 1}</b><br>${cur.pos[ST][p].toFixed(1)} % der Simulationen`); });
+document.getElementById('pbars').addEventListener('pointerleave', hideTip);
+
+// ---------- Tabelle ----------
+let sortK = 'e', sortDir = -1;
+function renderTable() {
+  const S = cur, nf = Object.keys(fixed).length;
+  const val = (k, i) => k === 'n' ? T[i] : k === 'p' ? ptsNow[i] : S[k][i];
+  let ids = [...Array(n).keys()];
+  if (sortK === 'p') ids = curOrder.slice();
+  else ids.sort((a, b) => { const x = val(sortK, a), y = val(sortK, b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
+  if (sortK === 'p' && sortDir === 1) ids.reverse();
+  const dl = (k, i) => { if (!nf) return ''; const x = S[k][i] - base[k][i]; return Math.abs(x) < 1 ? '' : `<span class="dl ${x > 0 ? 'u' : 'd'}">${x > 0 ? '+' : '−'}${Math.abs(x).toFixed(0)}</span>`; };
+  document.querySelector('#tbl tbody').innerHTML = ids.map(i => `<tr class="${i === ST ? 'st' : ''}${sortK === 'p' && sortDir === -1 && curOrder.indexOf(i) === 5 ? ' cut' : ''}"><td class="tm">${esc(T[i])}</td><td>${ptsNow[i]}</td><td>${S.e[i].toFixed(1)}</td><td>${fmtP(S.m[i])}${dl('m', i)}</td><td>${fmtP(S.t[i])}${dl('t', i)}</td><td>${fmtP(S.c[i])}${dl('c', i)}</td><td>${fmtP(S.a[i])}${dl('a', i)}</td></tr>`).join('');
+}
+document.querySelector('#tbl thead').addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; if (k === sortK) sortDir *= -1; else { sortK = k; sortDir = k === 'n' ? 1 : -1; } renderTable(); });
+sortK = 'p';
+
+// ---------- Heatmap ----------
+function renderHeat() {
+  const S = cur; let h = '<div class="h"></div>' + T.map((_, p) => `<div class="h">${p + 1}</div>`).join('');
+  for (const i of curOrder) {
+    h += `<div class="n${i === ST ? ' st' : ''}">${nm(i)}</div>` + S.pos[i].map((v, p) => {
+      const a = Math.min(100, v * 1.6);
+      return `<div class="c${a > 55 ? ' hi' : ''}" data-i="${i}" data-p="${p}" style="background:color-mix(in srgb,var(--s1) ${a.toFixed(0)}%,var(--card))">${v >= 0.5 ? Math.round(v) : ''}</div>`;
+    }).join('');
+  }
+  document.getElementById('hm').innerHTML = h;
+}
+const hm = document.getElementById('hm');
+hm.addEventListener('pointermove', e => { const c = e.target.closest('.c'); if (!c) return hideTip(); const i = +c.dataset.i, p = +c.dataset.p; showTip(e, `<b>${nm(i)} auf Platz ${p + 1}</b><br>${cur.pos[i][p].toFixed(1)} %`); });
+hm.addEventListener('pointerleave', hideTip);
+
+// ---------- Punkte ----------
+function renderRange() {
+  const S = cur, lo = 0, hi = Math.ceil((Math.max(...S.q90) + 4) / 10) * 10, sx = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
+  const ids = [...Array(n).keys()].sort((a, b) => S.q50[b] - S.q50[a]);
+  let h = ids.map(i => `<div class="n${i === ST ? ' st' : ''}">${nm(i)}</div><div class="trk" data-i="${i}"><div class="r" style="left:${sx(S.q10[i])};width:calc(${sx(S.q90[i])} - ${sx(S.q10[i])})"></div><div class="now" style="left:${sx(ptsNow[i])}"></div><div class="md" style="left:${sx(S.q50[i])}"></div></div><div class="v">${S.q50[i]}</div>`).join('');
+  h += `<div></div><div class="ax">${[0, .25, .5, .75, 1].map(f => `<span>${Math.round(lo + f * (hi - lo))}</span>`).join('')}</div><div class="v">Median</div>`;
+  document.getElementById('rg').innerHTML = h;
+}
+document.getElementById('rg').addEventListener('pointermove', e => { const t = e.target.closest('.trk'); if (!t) return hideTip(); const i = +t.dataset.i; showTip(e, `<b>${nm(i)}</b><br>jetzt ${ptsNow[i]} Pkt<br>Median ${cur.q50[i]} · 80 %: ${cur.q10[i]}–${cur.q90[i]}<br>Ø ${cur.e[i].toFixed(1)} Pkt`); });
+document.getElementById('rg').addEventListener('pointerleave', hideTip);
+
+// ---------- Verlauf ----------
+const VS = [['top6', 'Top 6', '--s1'], ['euro', 'Europacup', '--s2'], ['meister', 'Meister', '--s3'], ['abstieg', 'Abstieg', '--s4']];
+const vsel = document.getElementById('vteam');
+vsel.innerHTML = T.map((t, i) => `<option value="${i}"${i === ST ? ' selected' : ''}>${esc(t)}</option>`).join('');
+document.getElementById('vlg').innerHTML = VS.map(s => `<span><i style="background:var(${s[2]})"></i>${s[1]}</span>`).join('');
+const svg = document.getElementById('vl');
+let vHover = null;
+function drawV() {
+  const W = svg.clientWidth || 600, H = 300, L = 40, R = 84, Tp = 12, Bt = 30, V = D.verlauf, ti = +vsel.value;
+  const x = k => L + k / (V.length - 1) * (W - L - R), y = v => Tp + (1 - v / 100) * (H - Tp - Bt);
+  let s = '';
+  for (const g of [0, 25, 50, 75, 100]) s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(g) + 4}" text-anchor="end">${g} %</text>`;
+  const step = W < 500 ? 4 : 2;
+  V.forEach((v, k) => { if (k % step === 0 || k === V.length - 1) s += `<text x="${x(k)}" y="${H - 8}" text-anchor="${k === V.length - 1 ? 'end' : 'middle'}">${v.label}</text>`; });
+  const ends = [];
+  for (const [key, lab, col] of VS) {
+    s += `<polyline fill="none" stroke="var(${col})" stroke-width="2" stroke-linejoin="round" points="${V.map((v, k) => x(k).toFixed(1) + ',' + y(v[key][ti]).toFixed(1)).join(' ')}"/>`;
+    ends.push({ lab, col, y: y(V[V.length - 1][key][ti]) });
+  }
+  ends.sort((a, b) => a.y - b.y); for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 14) ends[k].y = ends[k - 1].y + 14;
+  const over = ends[ends.length - 1].y - (H - Bt); if (over > 0) ends.forEach(e => e.y -= over);
+  for (const e of ends) s += `<text x="${W - R + 6}" y="${e.y + 4}" style="fill:var(--ink)">${e.lab}</text>`;
+  if (vHover !== null) {
+    const k = vHover; s += `<line x1="${x(k)}" x2="${x(k)}" y1="${Tp}" y2="${H - Bt}" stroke="var(--mut)" stroke-dasharray="3 3"/>`;
+    for (const [key, , col] of VS) s += `<circle cx="${x(k)}" cy="${y(V[k][key][ti])}" r="4.5" fill="var(${col})" stroke="var(--bg)" stroke-width="2"/>`;
+  }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+  svg._x = { L, R, W, len: V.length };
+}
+svg.addEventListener('pointermove', e => {
+  const r = svg.getBoundingClientRect(), g = svg._x, px = (e.clientX - r.left) / r.width * g.W;
+  const k = Math.max(0, Math.min(g.len - 1, Math.round((px - g.L) / (g.W - g.L - g.R) * (g.len - 1))));
+  if (k !== vHover) { vHover = k; drawV(); }
+  const v = D.verlauf[k], ti = +vsel.value;
+  showTip(e, `<b>${esc(v.label === 'Start' ? 'Saisonstart' : v.label === 'Jetzt' ? 'Aktuell' : 'Nach Runde ' + v.label.slice(1))}</b><br>` + VS.map(([key, lab]) => `${lab}: ${fmtP(v[key][ti])}`).join('<br>'));
+});
+svg.addEventListener('pointerleave', () => { vHover = null; hideTip(); drawV(); });
+vsel.addEventListener('change', drawV);
+const ro = new ResizeObserver(() => drawV()); ro.observe(svg);
+
+// ---------- Was-wäre-wenn ----------
+let onlySturm = true;
+const fmtD = d => { const [y, m, dd] = d.split('-'); return `${+dd}.${+m}.`; };
+function renderWI() {
+  const list = rem.filter(m => !onlySturm || m.h === ST || m.a === ST);
+  let h = '', lastR = null;
+  for (const m of list) {
+    if (!onlySturm && m.r !== lastR) { h += `<div class="rh">${m.r ? 'Runde ' + m.r : 'Finaldurchgang'}</div>`; lastR = m.r; }
+    const p = E.probs(P, m.h, m.a), key = m.k, f = fixed[key], sel = f ? (f[0] > f[1] ? '1' : f[0] === f[1] ? 'X' : '2') : '';
+    h += `<div class="mt"><div class="t">${nm(m.h)} – ${nm(m.a)}<small>${m.r ? `Runde ${m.r} · ${fmtD(m.d)}` : 'Finaldurchgang'} · ${Math.round(p.H * 100)}/${Math.round(p.D * 100)}/${Math.round(p.A * 100)} %</small></div>
+<div class="seg" role="group" aria-label="Ergebnis ${nm(m.h)} gegen ${nm(m.a)}">${['1', 'X', '2'].map(o => `<button data-k="${key}" data-o="${o}" aria-pressed="${sel === o}">${o}</button>`).join('')}</div>
+<div class="pr"><i style="width:${p.H * 100}%;background:var(--s1)"></i><i style="width:${p.D * 100}%;background:var(--line)"></i><i style="width:${p.A * 100}%;background:var(--s2)"></i></div></div>`;
+  }
+  document.getElementById('wi').innerHTML = h;
+}
+document.getElementById('wi').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const k = b.dataset.k, o = b.dataset.o, res = o === '1' ? [1, 0] : o === 'X' ? [1, 1] : [0, 1];
+  const was = fixed[k]; if (was && was[0] === res[0] && was[1] === res[1]) delete fixed[k]; else fixed[k] = res;
+  renderWI(); setStatus();
+});
+const setTab = s => { onlySturm = s; document.getElementById('fS').setAttribute('aria-pressed', s); document.getElementById('fA').setAttribute('aria-pressed', !s); renderWI(); };
+document.getElementById('fS').addEventListener('click', () => setTab(true));
+document.getElementById('fA').addEventListener('click', () => setTab(false));
+const runBtn = document.getElementById('run');
+runBtn.addEventListener('click', () => {
+  runBtn.disabled = true;
+  if (!Object.keys(fixed).length) { cur = base; renderAll(); runBtn.disabled = false; return; }
+  runSim(fixed, 10000, S => { cur = S; renderAll(); runBtn.disabled = false; document.getElementById('status').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+});
+document.getElementById('rst').addEventListener('click', () => { fixed = {}; cur = base; renderWI(); renderAll(); });
+function setStatus() {
+  const nf = Object.keys(fixed).length, same = cur === base;
+  document.getElementById('status').textContent = nf ? `${nf} Ergebnis${nf > 1 ? 'se' : ''} festgelegt · ${same ? 'noch nicht neu simuliert' : 'Szenario aktiv, Veränderung gegenüber der Basis angezeigt'}` : `Basisprognose · 10.000 Simulationen · ${played.length} Spiele berücksichtigt`;
+}
+
+// ---------- Stärken ----------
+function renderStr() {
+  const g = T.map((_, i) => ({ i, a: Math.exp(P.mu + P.home / 2 + P.att[i]), d: Math.exp(P.mu + P.home / 2 - P.def[i]) }));
+  g.sort((x, y) => (y.a - y.d) - (x.a - x.d));
+  const mx = Math.max(...g.map(v => Math.max(v.a, v.d)));
+  document.getElementById('sg').innerHTML = `<div></div><div class="h">Tore / Spiel</div><div class="h">Gegentore / Spiel (weniger = besser)</div>` + g.map(v => `<div class="${v.i === ST ? 'n st' : 'n'}" style="font-weight:600">${nm(v.i)}</div><div class="bb"><span><i style="width:${(v.a / mx * 100).toFixed(1)}%"></i></span><b>${v.a.toFixed(2)}</b></div><div class="bb df"><span><i style="width:${(v.d / mx * 100).toFixed(1)}%"></i></span><b>${v.d.toFixed(2)}</b></div>`).join('');
+}
+
+function renderAll() { renderHero(); renderTable(); renderHeat(); renderRange(); setStatus(); }
+const dt = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString('de-AT', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+document.getElementById('stand').textContent = 'Daten vom ' + dt(D.updated || D.stand);
+document.getElementById('foot').textContent = `Daten aktualisiert ${dt(D.updated || D.stand)} · ${played.length} Spiele der Saison 2026/27 · Keine Wettempfehlung.`;
+if (D.log) document.getElementById('dlog').textContent = D.log.join('\n');
+renderStr(); renderWI(); drawV();
+runSim({}, 10000, S => { base = cur = S; renderAll(); });
+}
+let loadedAt = Date.now();
+document.getElementById('reload').addEventListener('click', () => location.reload());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - loadedAt > 3600e3) location.reload(); });
+fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(start)
+  .catch(e => { document.getElementById('status').textContent = 'Daten konnten nicht geladen werden (' + e.message + '). Bitte später erneut öffnen.'; });
+</script>
+</body>
+</html>
