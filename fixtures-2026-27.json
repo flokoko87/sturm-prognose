@@ -1,0 +1,794 @@
+[
+{
+"r": 1,
+"d": "2026-07-31",
+"h": "LASK Linz",
+"a": "Grazer AK"
+},
+{
+"r": 1,
+"d": "2026-08-01",
+"h": "WSG Tirol",
+"a": "Sturm Graz"
+},
+{
+"r": 1,
+"d": "2026-08-01",
+"h": "FC Salzburg",
+"a": "TSV Hartberg"
+},
+{
+"r": 1,
+"d": "2026-08-02",
+"h": "Austria Lustenau",
+"a": "SV Ried"
+},
+{
+"r": 1,
+"d": "2026-08-02",
+"h": "Wolfsberger AC",
+"a": "Austria Wien"
+},
+{
+"r": 1,
+"d": "2026-08-02",
+"h": "Rapid Wien",
+"a": "SCR Altach"
+},
+{
+"r": 2,
+"d": "2026-08-07",
+"h": "SCR Altach",
+"a": "WSG Tirol"
+},
+{
+"r": 2,
+"d": "2026-08-08",
+"h": "Grazer AK",
+"a": "Austria Lustenau"
+},
+{
+"r": 2,
+"d": "2026-08-08",
+"h": "TSV Hartberg",
+"a": "Sturm Graz"
+},
+{
+"r": 2,
+"d": "2026-08-09",
+"h": "Wolfsberger AC",
+"a": "FC Salzburg"
+},
+{
+"r": 2,
+"d": "2026-08-09",
+"h": "SV Ried",
+"a": "Rapid Wien"
+},
+{
+"r": 2,
+"d": "2026-08-09",
+"h": "Austria Wien",
+"a": "LASK Linz"
+},
+{
+"r": 3,
+"d": "2026-08-14",
+"h": "LASK Linz",
+"a": "SV Ried"
+},
+{
+"r": 3,
+"d": "2026-08-15",
+"h": "Austria Lustenau",
+"a": "Wolfsberger AC"
+},
+{
+"r": 3,
+"d": "2026-08-15",
+"h": "Sturm Graz",
+"a": "SCR Altach"
+},
+{
+"r": 3,
+"d": "2026-08-16",
+"h": "TSV Hartberg",
+"a": "Austria Wien"
+},
+{
+"r": 3,
+"d": "2026-08-16",
+"h": "WSG Tirol",
+"a": "FC Salzburg"
+},
+{
+"r": 3,
+"d": "2026-08-16",
+"h": "Rapid Wien",
+"a": "Grazer AK"
+},
+{
+"r": 4,
+"d": "2026-08-21",
+"h": "SV Ried",
+"a": "Grazer AK"
+},
+{
+"r": 4,
+"d": "2026-08-22",
+"h": "SCR Altach",
+"a": "TSV Hartberg"
+},
+{
+"r": 4,
+"d": "2026-08-22",
+"h": "Sturm Graz",
+"a": "Austria Lustenau"
+},
+{
+"r": 5,
+"d": "2026-08-28",
+"h": "Austria Lustenau",
+"a": "WSG Tirol"
+},
+{
+"r": 5,
+"d": "2026-08-29",
+"h": "Grazer AK",
+"a": "Wolfsberger AC"
+},
+{
+"r": 5,
+"d": "2026-08-29",
+"h": "LASK Linz",
+"a": "SCR Altach"
+},
+{
+"r": 5,
+"d": "2026-08-30",
+"h": "Rapid Wien",
+"a": "Sturm Graz"
+},
+{
+"r": 5,
+"d": "2026-08-30",
+"h": "TSV Hartberg",
+"a": "SV Ried"
+},
+{
+"r": 5,
+"d": "2026-08-30",
+"h": "FC Salzburg",
+"a": "Austria Wien"
+},
+{
+"r": 4,
+"d": "2026-09-01",
+"h": "Wolfsberger AC",
+"a": "LASK Linz"
+},
+{
+"r": 4,
+"d": "2026-09-02",
+"h": "Austria Wien",
+"a": "WSG Tirol"
+},
+{
+"r": 4,
+"d": "2026-09-02",
+"h": "FC Salzburg",
+"a": "Rapid Wien"
+},
+{
+"r": 6,
+"d": "2026-09-11",
+"h": "SV Ried",
+"a": "FC Salzburg"
+},
+{
+"r": 6,
+"d": "2026-09-12",
+"h": "SCR Altach",
+"a": "Grazer AK"
+},
+{
+"r": 6,
+"d": "2026-09-12",
+"h": "Wolfsberger AC",
+"a": "Rapid Wien"
+},
+{
+"r": 6,
+"d": "2026-09-13",
+"h": "WSG Tirol",
+"a": "TSV Hartberg"
+},
+{
+"r": 6,
+"d": "2026-09-13",
+"h": "Austria Wien",
+"a": "Austria Lustenau"
+},
+{
+"r": 6,
+"d": "2026-09-13",
+"h": "Sturm Graz",
+"a": "LASK Linz"
+},
+{
+"r": 7,
+"d": "2026-09-18",
+"h": "Rapid Wien",
+"a": "WSG Tirol"
+},
+{
+"r": 7,
+"d": "2026-09-19",
+"h": "Austria Lustenau",
+"a": "SCR Altach"
+},
+{
+"r": 7,
+"d": "2026-09-19",
+"h": "Grazer AK",
+"a": "Austria Wien"
+},
+{
+"r": 7,
+"d": "2026-09-20",
+"h": "SV Ried",
+"a": "Wolfsberger AC"
+},
+{
+"r": 7,
+"d": "2026-09-20",
+"h": "TSV Hartberg",
+"a": "LASK Linz"
+},
+{
+"r": 7,
+"d": "2026-09-20",
+"h": "FC Salzburg",
+"a": "Sturm Graz"
+},
+{
+"r": 8,
+"d": "2026-10-10",
+"h": "Grazer AK",
+"a": "FC Salzburg"
+},
+{
+"r": 8,
+"d": "2026-10-10",
+"h": "WSG Tirol",
+"a": "SV Ried"
+},
+{
+"r": 8,
+"d": "2026-10-10",
+"h": "Austria Wien",
+"a": "Sturm Graz"
+},
+{
+"r": 8,
+"d": "2026-10-11",
+"h": "TSV Hartberg",
+"a": "Austria Lustenau"
+},
+{
+"r": 8,
+"d": "2026-10-11",
+"h": "SCR Altach",
+"a": "Wolfsberger AC"
+},
+{
+"r": 8,
+"d": "2026-10-11",
+"h": "LASK Linz",
+"a": "Rapid Wien"
+},
+{
+"r": 9,
+"d": "2026-10-16",
+"h": "Rapid Wien",
+"a": "TSV Hartberg"
+},
+{
+"r": 9,
+"d": "2026-10-17",
+"h": "Austria Lustenau",
+"a": "LASK Linz"
+},
+{
+"r": 9,
+"d": "2026-10-17",
+"h": "SV Ried",
+"a": "Austria Wien"
+},
+{
+"r": 9,
+"d": "2026-10-18",
+"h": "Wolfsberger AC",
+"a": "WSG Tirol"
+},
+{
+"r": 9,
+"d": "2026-10-18",
+"h": "FC Salzburg",
+"a": "SCR Altach"
+},
+{
+"r": 9,
+"d": "2026-10-18",
+"h": "Sturm Graz",
+"a": "Grazer AK"
+},
+{
+"r": 10,
+"d": "2026-10-23",
+"h": "SCR Altach",
+"a": "Austria Wien"
+},
+{
+"r": 10,
+"d": "2026-10-24",
+"h": "WSG Tirol",
+"a": "Grazer AK"
+},
+{
+"r": 10,
+"d": "2026-10-24",
+"h": "TSV Hartberg",
+"a": "Wolfsberger AC"
+},
+{
+"r": 10,
+"d": "2026-10-24",
+"h": "Rapid Wien",
+"a": "Austria Lustenau"
+},
+{
+"r": 10,
+"d": "2026-10-25",
+"h": "Sturm Graz",
+"a": "SV Ried"
+},
+{
+"r": 10,
+"d": "2026-10-25",
+"h": "LASK Linz",
+"a": "FC Salzburg"
+},
+{
+"r": 11,
+"d": "2026-10-30",
+"h": "Grazer AK",
+"a": "TSV Hartberg"
+},
+{
+"r": 11,
+"d": "2026-10-31",
+"h": "SCR Altach",
+"a": "SV Ried"
+},
+{
+"r": 11,
+"d": "2026-10-31",
+"h": "LASK Linz",
+"a": "WSG Tirol"
+},
+{
+"r": 11,
+"d": "2026-11-01",
+"h": "FC Salzburg",
+"a": "Austria Lustenau"
+},
+{
+"r": 11,
+"d": "2026-11-01",
+"h": "Wolfsberger AC",
+"a": "Sturm Graz"
+},
+{
+"r": 11,
+"d": "2026-11-01",
+"h": "Austria Wien",
+"a": "Rapid Wien"
+},
+{
+"r": 12,
+"d": "2026-11-06",
+"h": "Rapid Wien",
+"a": "Wolfsberger AC"
+},
+{
+"r": 12,
+"d": "2026-11-07",
+"h": "Austria Lustenau",
+"a": "Grazer AK"
+},
+{
+"r": 12,
+"d": "2026-11-07",
+"h": "SV Ried",
+"a": "LASK Linz"
+},
+{
+"r": 12,
+"d": "2026-11-08",
+"h": "WSG Tirol",
+"a": "Austria Wien"
+},
+{
+"r": 12,
+"d": "2026-11-08",
+"h": "TSV Hartberg",
+"a": "SCR Altach"
+},
+{
+"r": 12,
+"d": "2026-11-08",
+"h": "Sturm Graz",
+"a": "FC Salzburg"
+},
+{
+"r": 13,
+"d": "2026-11-21",
+"h": "WSG Tirol",
+"a": "Austria Lustenau"
+},
+{
+"r": 13,
+"d": "2026-11-21",
+"h": "LASK Linz",
+"a": "TSV Hartberg"
+},
+{
+"r": 13,
+"d": "2026-11-21",
+"h": "Grazer AK",
+"a": "Rapid Wien"
+},
+{
+"r": 13,
+"d": "2026-11-22",
+"h": "Wolfsberger AC",
+"a": "SV Ried"
+},
+{
+"r": 13,
+"d": "2026-11-22",
+"h": "SCR Altach",
+"a": "Sturm Graz"
+},
+{
+"r": 13,
+"d": "2026-11-22",
+"h": "Austria Wien",
+"a": "FC Salzburg"
+},
+{
+"r": 14,
+"d": "2026-11-27",
+"h": "Grazer AK",
+"a": "SCR Altach"
+},
+{
+"r": 14,
+"d": "2026-11-28",
+"h": "Austria Wien",
+"a": "Wolfsberger AC"
+},
+{
+"r": 14,
+"d": "2026-11-28",
+"h": "Austria Lustenau",
+"a": "Rapid Wien"
+},
+{
+"r": 14,
+"d": "2026-11-29",
+"h": "Sturm Graz",
+"a": "WSG Tirol"
+},
+{
+"r": 14,
+"d": "2026-11-29",
+"h": "SV Ried",
+"a": "TSV Hartberg"
+},
+{
+"r": 14,
+"d": "2026-11-29",
+"h": "FC Salzburg",
+"a": "LASK Linz"
+},
+{
+"r": 15,
+"d": "2026-12-04",
+"h": "SCR Altach",
+"a": "FC Salzburg"
+},
+{
+"r": 15,
+"d": "2026-12-05",
+"h": "TSV Hartberg",
+"a": "Grazer AK"
+},
+{
+"r": 15,
+"d": "2026-12-05",
+"h": "Rapid Wien",
+"a": "LASK Linz"
+},
+{
+"r": 15,
+"d": "2026-12-06",
+"h": "SV Ried",
+"a": "WSG Tirol"
+},
+{
+"r": 15,
+"d": "2026-12-06",
+"h": "Wolfsberger AC",
+"a": "Austria Lustenau"
+},
+{
+"r": 15,
+"d": "2026-12-06",
+"h": "Sturm Graz",
+"a": "Austria Wien"
+},
+{
+"r": 16,
+"d": "2026-12-11",
+"h": "Austria Lustenau",
+"a": "TSV Hartberg"
+},
+{
+"r": 16,
+"d": "2026-12-12",
+"h": "WSG Tirol",
+"a": "SCR Altach"
+},
+{
+"r": 16,
+"d": "2026-12-12",
+"h": "Rapid Wien",
+"a": "SV Ried"
+},
+{
+"r": 16,
+"d": "2026-12-13",
+"h": "Grazer AK",
+"a": "Sturm Graz"
+},
+{
+"r": 16,
+"d": "2026-12-13",
+"h": "FC Salzburg",
+"a": "Wolfsberger AC"
+},
+{
+"r": 16,
+"d": "2026-12-13",
+"h": "LASK Linz",
+"a": "Austria Wien"
+},
+{
+"r": 17,
+"d": "2027-01-23",
+"h": "Sturm Graz",
+"a": "Wolfsberger AC"
+},
+{
+"r": 17,
+"d": "2027-01-23",
+"h": "SV Ried",
+"a": "SCR Altach"
+},
+{
+"r": 17,
+"d": "2027-01-23",
+"h": "Austria Wien",
+"a": "Grazer AK"
+},
+{
+"r": 17,
+"d": "2027-01-23",
+"h": "TSV Hartberg",
+"a": "Rapid Wien"
+},
+{
+"r": 17,
+"d": "2027-01-23",
+"h": "Austria Lustenau",
+"a": "FC Salzburg"
+},
+{
+"r": 17,
+"d": "2027-01-23",
+"h": "WSG Tirol",
+"a": "LASK Linz"
+},
+{
+"r": 18,
+"d": "2027-01-30",
+"h": "Rapid Wien",
+"a": "Austria Wien"
+},
+{
+"r": 18,
+"d": "2027-01-30",
+"h": "FC Salzburg",
+"a": "SV Ried"
+},
+{
+"r": 18,
+"d": "2027-01-30",
+"h": "SCR Altach",
+"a": "Austria Lustenau"
+},
+{
+"r": 18,
+"d": "2027-01-30",
+"h": "Wolfsberger AC",
+"a": "TSV Hartberg"
+},
+{
+"r": 18,
+"d": "2027-01-30",
+"h": "Grazer AK",
+"a": "WSG Tirol"
+},
+{
+"r": 18,
+"d": "2027-01-30",
+"h": "LASK Linz",
+"a": "Sturm Graz"
+},
+{
+"r": 19,
+"d": "2027-02-06",
+"h": "TSV Hartberg",
+"a": "FC Salzburg"
+},
+{
+"r": 19,
+"d": "2027-02-06",
+"h": "Austria Lustenau",
+"a": "Sturm Graz"
+},
+{
+"r": 19,
+"d": "2027-02-06",
+"h": "Grazer AK",
+"a": "SV Ried"
+},
+{
+"r": 19,
+"d": "2027-02-06",
+"h": "Austria Wien",
+"a": "SCR Altach"
+},
+{
+"r": 19,
+"d": "2027-02-06",
+"h": "LASK Linz",
+"a": "Wolfsberger AC"
+},
+{
+"r": 19,
+"d": "2027-02-06",
+"h": "WSG Tirol",
+"a": "Rapid Wien"
+},
+{
+"r": 20,
+"d": "2027-02-13",
+"h": "Wolfsberger AC",
+"a": "Grazer AK"
+},
+{
+"r": 20,
+"d": "2027-02-13",
+"h": "Sturm Graz",
+"a": "Rapid Wien"
+},
+{
+"r": 20,
+"d": "2027-02-13",
+"h": "Austria Wien",
+"a": "TSV Hartberg"
+},
+{
+"r": 20,
+"d": "2027-02-13",
+"h": "SCR Altach",
+"a": "LASK Linz"
+},
+{
+"r": 20,
+"d": "2027-02-13",
+"h": "FC Salzburg",
+"a": "WSG Tirol"
+},
+{
+"r": 20,
+"d": "2027-02-13",
+"h": "SV Ried",
+"a": "Austria Lustenau"
+},
+{
+"r": 21,
+"d": "2027-02-20",
+"h": "Grazer AK",
+"a": "LASK Linz"
+},
+{
+"r": 21,
+"d": "2027-02-20",
+"h": "Wolfsberger AC",
+"a": "SCR Altach"
+},
+{
+"r": 21,
+"d": "2027-02-20",
+"h": "Austria Lustenau",
+"a": "Austria Wien"
+},
+{
+"r": 21,
+"d": "2027-02-20",
+"h": "Rapid Wien",
+"a": "FC Salzburg"
+},
+{
+"r": 21,
+"d": "2027-02-20",
+"h": "SV Ried",
+"a": "Sturm Graz"
+},
+{
+"r": 21,
+"d": "2027-02-20",
+"h": "TSV Hartberg",
+"a": "WSG Tirol"
+},
+{
+"r": 22,
+"d": "2027-02-27",
+"h": "Sturm Graz",
+"a": "TSV Hartberg"
+},
+{
+"r": 22,
+"d": "2027-02-27",
+"h": "FC Salzburg",
+"a": "Grazer AK"
+},
+{
+"r": 22,
+"d": "2027-02-27",
+"h": "LASK Linz",
+"a": "Austria Lustenau"
+},
+{
+"r": 22,
+"d": "2027-02-27",
+"h": "SCR Altach",
+"a": "Rapid Wien"
+},
+{
+"r": 22,
+"d": "2027-02-27",
+"h": "WSG Tirol",
+"a": "Wolfsberger AC"
+},
+{
+"r": 22,
+"d": "2027-02-27",
+"h": "Austria Wien",
+"a": "SV Ried"
+}
+]
