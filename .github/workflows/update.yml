@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "data/results-2026-27.csv"
+      - "results-2026-27.csv"
 
 permissions:
   contents: write
@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
       - name: Ergebnisse holen und neu rechnen
-        run: node scripts/update.mjs
+        run: node update.mjs
       - name: data.json committen, falls geändert
         run: |
           if git diff --quiet -- data.json; then
