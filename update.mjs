@@ -112,7 +112,8 @@ for (const c of cuts) {
   const Pc = { ...E.fit(all, TEAMS, c.label === 'Start' ? START : ref), teams: TEAMS };
   const R = E.simulate(Pc, pl.map(m => ({ h: I[m.h], a: I[m.a], x: m.x, y: m.y, d: m.d })), { n: 10000, seed: 7 });
   const f = a => [...a].map(v => +(100 * v / R.n).toFixed(1));
-  verlauf.push({ label: c.label, date: c.date, meister: f(R.meister), top6: f(R.top6), euro: f(R.euro), abstieg: f(R.abstieg) });
+  const idx = TEAMS.map((_, i) => +(Math.exp(Pc.mu + Pc.home / 2 + Pc.att[i]) - Math.exp(Pc.mu + Pc.home / 2 - Pc.def[i])).toFixed(3));
+  verlauf.push({ label: c.label, date: c.date, strength: idx, meister: f(R.meister), top6: f(R.top6), euro: f(R.euro), abstieg: f(R.abstieg) });
 }
 
 // 5) offene Spiele des Grunddurchgangs mit Termin
