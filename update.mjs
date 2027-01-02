@@ -80,7 +80,25 @@ async function espn() {
   }
   const seen = new Set(); return out.filter(m => { const k = m.d + m.h + m.a; if (seen.has(k)) return false; seen.add(k); return true; });
 }
+// Anstoßzeiten kommender Spiele (ESPN, nächste 35 Tage)
+async function espnUpcoming() {
+  const out = [];
+  for (let k = 0; k <= 35; k++) {
+    const ymd = new Date(Date.now() + k * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+    let j; try { j = JSON.parse(await get(`https://site.api.espn.com/apis/site/v2/sports/soccer/aut.1/scoreboard?dates=${ymd}`)); } catch (e) { if (k === 0) throw e; continue; }
+    for (const ev of j.events || []) {
+      const c = ev.competitions?.[0]; if (!c || c.status?.type?.completed) continue;
+      const home = c.competitors.find(t => t.homeAway === 'home'), away = c.competitors.find(t => t.homeAway === 'away');
+      if (!home || !away) continue;
+      const h = canon(home.team.displayName), a = canon(away.team.displayName); if (!h || !a) continue;
+      out.push({ h, a, t: c.date || ev.date, tbd: !!c.status?.type?.detail?.match?.(/TBD/i) });
+    }
+  }
+  return out;
+}
+let upcoming = [];
 const sources = [manual], log = [`manuell: ${manual.length} Spiele`];
+if (!offline) { try { upcoming = await espnUpcoming(); log.push(`Anstoßzeiten: ${upcoming.length} kommende Spiele`); } catch (e) { log.push('Anstoßzeiten: FEHLER ' + e.message); } }
 if (!offline) for (const [name, fn] of [['espn', espn], ['football-data', footballData], ['openfootball', openfootball]]) {
   try { const r = await fn(); sources.push(r); log.push(`${name}: ${r.length} Spiele`); } catch (e) { log.push(`${name}: FEHLER ${e.message}`); }
 }
@@ -243,6 +261,41 @@ if (fdText && (btAge > 6 || process.argv.includes('--backtest'))) {
   catch (e) { log.push('Quoten-Test: FEHLER ' + e.message); }
 }
 
+// 4d) Quoten-Rating für die aktuelle Anzeige + Export der historischen Quoten (odds.json) für Analysen
+let qrR = null;
+if (fdText) {
+  try {
+    const [head, ...lines] = fdText.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+    const Hd = head.split(',').map(x => x.trim()), col = k => Hd.indexOf(k);
+    const tri = [['PSCH', 'PSCD', 'PSCA'], ['AvgCH', 'AvgCD', 'AvgCA'], ['B365CH', 'B365CD', 'B365CA'], ['PSH', 'PSD', 'PSA'], ['AvgH', 'AvgD', 'AvgA']].filter(t => t.every(k => col(k) >= 0));
+    const iS = col('Season'), iD = col('Date'), iH = col('Home'), iA = col('Away'), iHG = col('HG'), iAG = col('AG');
+    const NAME = x => { const c = ALIAS[String(x).trim().toLowerCase()]; return c === undefined ? String(x).trim() : TEAMS[c]; };
+    const rows = lines.map(l => l.split(',')).filter(f => f[iHG] !== '' && f[iHG] !== undefined).map(f => {
+      const [dd, mm, yy] = f[iD].split('/'), d = `${yy.length === 2 ? '20' + yy : yy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
+      let p = null; for (const t of tri) { const q = t.map(k => +f[col(k)]); if (q.every(v => v > 1)) { const inv = q.map(v => 1 / v), sm = inv[0] + inv[1] + inv[2]; p = inv.map(v => +(v / sm).toFixed(4)); break; } }
+      const sy = f[iS] || '';
+      return { s: sy.includes('/') ? sy.slice(0, 4) + '-' + sy.slice(-2) : sy, d, h: NAME(f[iH]), a: NAME(f[iA]), x: +f[iHG], y: +f[iAG], p };
+    }).filter(m => m.p).sort((p, q) => p.d.localeCompare(q.d));
+    fs.writeFileSync(ROOT + 'odds.json', JSON.stringify(rows));
+    // Stärken aus den Quoten der letzten zwei Jahre (gewichtete Kleinste Quadrate auf ln(pH/pA))
+    const ref = Date.now(), use = rows.filter(m => ref - Date.parse(m.d) < 730 * 864e5).map(m => ({ h: m.h, a: m.a, y: Math.log(m.p[0] / m.p[2]), w: Math.exp(-0.005 * (ref - Date.parse(m.d)) / 864e5) }));
+    const r = {}; for (const m of use) { r[m.h] = r[m.h] || 0; r[m.a] = r[m.a] || 0; } let c = 0.3;
+    for (let it = 0; it < 30; it++) {
+      let g = 0, w = 0; for (const m of use) { g += m.w * (m.y - c - r[m.h] + r[m.a]); w += m.w; } c += g / w;
+      const G = {}, W = {}; for (const m of use) { const e = m.y - c - r[m.h] + r[m.a]; G[m.h] = (G[m.h] || 0) + m.w * e; W[m.h] = (W[m.h] || 0) + m.w; G[m.a] = (G[m.a] || 0) - m.w * e; W[m.a] = (W[m.a] || 0) + m.w; }
+      for (const t in r) r[t] += G[t] / (W[t] + 2);
+    }
+    // Abbildung Quoten-Rating -> 1/X/2 (geordnetes Logit auf den letzten 1500 Spielen)
+    const sg = v => 1 / (1 + Math.exp(-v)), pr = (x, t) => { const pA = sg(t.c1 - t.a * x), pAD = sg(t.c2 - t.a * x); return [1 - pAD, pAD - pA, pA]; };
+    const hz = rows.slice(-1500).map(m => ({ x: Math.log(m.p[0] / m.p[2]), o: OUT(m.x, m.y) }));
+    let t = null, best = 1e18;
+    for (const a of [0.5, 0.65, 0.8, 0.95, 1.1]) for (const c1 of [-0.7, -0.55, -0.4, -0.25]) for (const c2 of [0.4, 0.55, 0.7, 0.85]) { let ll = 0; for (const z of hz) ll -= Math.log(Math.max(1e-9, pr(z.x, { a, c1, c2 })[z.o])); if (ll < best) { best = ll; t = { a, c1, c2 }; } }
+    qrR = { r: Object.fromEntries(TEAMS.map(k => [k, +(r[k] ?? -0.3).toFixed(4)])), c: +c.toFixed(4), t, promo: -0.3 };
+    log.push(`Quoten-Rating: ${use.length} Spiele mit Quoten (${tri[0] ? tri[0].join('/') : '?'}), odds.json mit ${rows.length} Spielen geschrieben`);
+  } catch (e) { log.push('Quoten-Rating: FEHLER ' + e.message); }
+}
+if (!qrR) { try { qrR = JSON.parse(rd('data.json')).ratings?.qr || null; } catch {} }
+
 // 5) offene Spiele des Grunddurchgangs mit Termin
 const playedKey = new Set(S.reg.map(g => g.m.h + '|' + g.m.a));
 const remaining = fixtures.filter(f => !playedKey.has(f.h + '|' + f.a)).sort((p, q) => p.r - q.r || p.d.localeCompare(q.d));
@@ -252,8 +305,8 @@ const data = {
   stand: today, updated: new Date().toISOString(), teams: TEAMS,
   params: { att: P.att.map(r4), def: P.def.map(r4), mu: r4(P.mu), home: r4(P.home), rho: r4(P.rho) },
   played: merged.map(m => ({ r: m.r, d: m.d, h: m.h, a: m.a, x: m.x, y: m.y })),
-  remaining: remaining.map(f => ({ r: f.r, d: f.d, h: f.h, a: f.a })), verlauf, log,
-  ratings: { elo: eloR, pi: piR }, model: MODEL, backtest,
+  remaining: remaining.map(f => { const u = upcoming.find(x => x.h === f.h && x.a === f.a); return u ? { r: f.r, d: new Date(u.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Vienna' }), t: u.t, h: f.h, a: f.a } : { r: f.r, d: f.d, h: f.h, a: f.a }; }), verlauf, log,
+  ratings: { elo: eloR, pi: piR, qr: qrR }, model: MODEL, backtest,
 };
 fs.writeFileSync(ROOT + 'data.json', JSON.stringify(data));
 console.log(log.join('\n'));

@@ -87,6 +87,30 @@ tr.cut td{border-bottom:2px solid var(--ink)}
 .dl{font-size:12px;margin-left:4px}.dl.u{color:var(--up)}.dl.d{color:var(--dn)}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
 </style>
+
+<style>
+.nx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.ng{background:var(--card);border-radius:10px;padding:16px}
+.ng h3{font-size:26px}
+.ng .meta{color:var(--mut);font-size:14px;margin:2px 0 12px}
+.ng .pr3{display:flex;height:30px;border-radius:6px;overflow:hidden;gap:2px;font-size:13px;font-weight:600}
+.ng .pr3 i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}
+.ng .pl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:4px 0 12px}
+.ng table{font-size:14px}
+.ng td,.ng th{padding:7px 4px}
+.ng td b{font-weight:600}
+.ng .dl{font-size:12px}
+.cd{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap;align-items:baseline}
+.cd b{font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.cd span{font-size:13px;color:var(--mut);margin-right:6px}
+.cd small{flex-basis:100%;font-size:13px;color:var(--mut)}
+</style>
+<section id="naechste"><div class="w">
+ <h2>Die nächsten Spiele</h2>
+ <p class="lead">Wie wahrscheinlich Sieg, Remis und Niederlage sind, und was jeder Ausgang für Sturms Saison bedeutet. Dafür wird die Saison je Ausgang neu simuliert. Die kleinen Zahlen zeigen die Veränderung gegenüber jetzt (Prozentpunkte bzw. Punkte). Kennzahlen, die praktisch entschieden sind, werden ausgeblendet.</p>
+ <div class="nx" id="nx"><p class="note">Wird berechnet …</p></div>
+</div></section>
+
 <section id="liga"><div class="w">
  <h2>Die ganze Liga</h2>
  <p class="lead">Tippe auf eine Spaltenüberschrift zum Sortieren. Die Linie trennt die aktuelle Meistergruppe von der Qualifikationsgruppe. Sind im Was-wäre-wenn Ergebnisse gesetzt, steht die Veränderung gegenüber der Basisprognose klein daneben.</p>
@@ -211,7 +235,7 @@ footer a{color:inherit}
  <details open><summary>Ablauf in vier Schritten</summary>
  <ol>
   <li><b>Stärke schätzen:</b> Jedes Team hat einen Angriffs- und einen Abwehrwert, dazu kommen ein gemeinsamer Heimvorteil und die Dixon-Coles-Korrektur für knappe Ergebnisse (0:0, 1:0, 0:1, 1:1). Grundlage sind die Bundesligaspiele der letzten fünf Saisonen, zeitlich gewichtet (Halbwertszeit rund ein Jahr) und leicht Richtung Ligamittel gezogen. Aufsteiger starten etwas unter dem Ligaschnitt. Diese Einstellungen haben im Rückblick auf 2013 bis 2026 am besten abgeschnitten.</li>
-  <li><b>Einzelspiele:</b> Die 1/X/2-Wahrscheinlichkeiten im Was-wäre-wenn sind der Mittelwert aus drei Modellen: Dixon-Coles, Elo und Pi-Rating. Das war im Rückblick nochmals etwas treffsicherer. Die Saisonsimulation verwendet Dixon-Coles, weil sie konkrete Tore braucht.</li>
+  <li><b>Einzelspiele:</b> Die 1/X/2-Wahrscheinlichkeiten im Was-wäre-wenn mischen zwei Hälften: den Mittelwert aus Dixon-Coles, Elo und Pi-Rating sowie ein Rating, das aus den Wettquoten der bereits gespielten Partien abgeleitet ist. Diese Mischung war im Rückblick am treffsichersten. Die Saisonsimulation verwendet Dixon-Coles, weil sie konkrete Tore braucht.</li>
   <li><b>Unsicherheit einbauen:</b> Pro Simulationslauf werden die Stärken leicht zufällig gestreut, damit das Modell nicht übersicher wird.</li>
   <li><b>Saison durchspielen:</b> Die offenen Spiele des Grunddurchgangs werden simuliert, danach wird geteilt (Top 6 / Rest), die Punkte bleiben voll erhalten. Es folgen je 10 Runden in beiden Gruppen und zum Schluss das Europacup-Play-off (Halbfinale Q1 gegen M4 mit Heimrecht für Q1, Finale gegen M3 mit Hin- und Rückspiel, bei Gleichstand Verlängerung und Elfmeterschießen).</li>
   <li><b>Zählen:</b> 10.000 Durchläufe ergeben die Wahrscheinlichkeiten.</li>
@@ -249,7 +273,7 @@ const nm = i => esc(SHORT[T[i]] || T[i]);
 const P = { ...D.params, teams: T };
 const played = D.played.map(m => ({ h: I[m.h], a: I[m.a], x: m.x, y: m.y, d: m.d }));
 const SPL = E.split(played, n);
-const rem = D.remaining.map(m => ({ h: I[m.h], a: I[m.a], r: m.r, d: m.d, k: 'r:' + I[m.h] + '-' + I[m.a] }))
+const rem = D.remaining.map(m => ({ h: I[m.h], a: I[m.a], r: m.r, d: m.d, t: m.t, k: 'r:' + I[m.h] + '-' + I[m.a] }))
   .concat(SPL.remFin.map(m => ({ h: m.h, a: m.a, r: null, d: null, k: 'f:' + m.h + '-' + m.a })));
 const openCount = SPL.remReg.length + (SPL.groups ? SPL.remFin.length : 60) + 3;
 const ptsNow = new Array(n).fill(0), gdNow = new Array(n).fill(0);
@@ -469,6 +493,50 @@ ixEl.addEventListener('pointermove', e => {
 ixEl.addEventListener('pointerleave', () => { sparkHover = null; drawSparks(); hideTip(); });
 const ro2 = new ResizeObserver(() => drawSparks()); ro2.observe(ixEl);
 
+
+// ---------- Nächste Spiele: bedingte Simulation je Ausgang ----------
+function renderNext() {
+  const box = document.getElementById('nx');
+  const tdy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Vienna' }), mine = rem.filter(m => m.h === ST || m.a === ST).sort((a, b) => (a.d || '9999').localeCompare(b.d || '9999'));
+  const next = (mine.some(m => !m.d || m.d >= tdy) ? mine.filter(m => !m.d || m.d >= tdy) : mine).slice(0, 2);
+  if (!next.length) { box.innerHTML = '<p class="note">Keine offenen Spiele mehr.</p>'; return; }
+  const N = 4000, out = [];
+  const jobs = [];
+  next.forEach((m, gi) => { const home = m.h === ST; [['Sieg', home ? [1, 0] : [0, 1]], ['Remis', [1, 1]], ['Niederlage', home ? [0, 1] : [1, 0]]].forEach(([lab, res]) => jobs.push({ gi, lab, fx: { [m.k]: res } })); });
+  const ref = summarize(E.simulate(P, played, { n: N, seed: 4242, k: 25 }));
+  const step = () => {
+    const j = jobs[out.length];
+    out.push({ ...j, S: summarize(E.simulate(P, played, { n: N, seed: 4242, fixed: j.fx, k: 25 })) });
+    if (out.length < jobs.length) setTimeout(step, 0); else draw();
+  };
+  const draw = () => {
+    const c = k => fmtP(k), dl = x => Math.abs(x) < 1 ? '' : `<span class="dl ${x > 0 ? 'u' : 'd'}">${x > 0 ? '+' : '−'}${Math.abs(x).toFixed(0)}</span>`;
+    box.innerHTML = next.map((m, gi) => {
+      const home = m.h === ST, opp = home ? m.a : m.h, q = E.ensProbs(P, D.ratings, m.h, m.a);
+      const pW = home ? q[0] : q[2], pD = q[1], pL = home ? q[2] : q[0];
+      const all = [['Meister', 'm'], ['Top 6', 't'], ['Europa', 'c'], ['Abstieg', 'a']], grp = [ref].concat(out.filter(o => o.gi === gi).map(o => o.S));
+      // nur Kennzahlen zeigen, bei denen noch etwas offen ist
+      const cols = all.filter(([, k]) => k === 'c' || grp.some(S => S[k][ST] >= 1 && S[k][ST] <= 99));
+      const rows = out.filter(o => o.gi === gi).map(o => `<tr><td><b>${o.lab}</b></td>${cols.map(([, k]) => `<td>${c(o.S[k][ST])}${k === 'a' ? dl(o.S[k][ST] - ref[k][ST]) : dl(o.S[k][ST] - ref[k][ST])}</td>`).join('')}<td>${o.S.e[ST].toFixed(0)}${Math.abs(o.S.e[ST] - ref.e[ST]) >= 0.5 ? `<span class="dl ${o.S.e[ST] > ref.e[ST] ? 'u' : 'd'}">${o.S.e[ST] > ref.e[ST] ? '+' : '−'}${Math.abs(o.S.e[ST] - ref.e[ST]).toFixed(0)}</span>` : ''}</td></tr>`).join('');
+      return `<div class="ng"><h3>${home ? 'Sturm – ' + nm(opp) : nm(opp) + ' – Sturm'}</h3><div class="meta">${m.r ? `Runde ${m.r} · ${fmtD(m.d)}` : 'Finaldurchgang'}${m.t ? ' · ' + new Date(m.t).toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Vienna' }) + ' Uhr' : ''} · ${home ? 'Heimspiel' : 'Auswärtsspiel'}</div>${gi === 0 && (m.t || m.d) ? `<div class="cd" id="cd" data-t="${esc(m.t || m.d + 'T00:00:00+01:00')}" data-exact="${m.t ? 1 : 0}"></div>` : ''}
+<div class="pr3" role="img" aria-label="Sieg ${Math.round(pW * 100)} Prozent, Remis ${Math.round(pD * 100)} Prozent, Niederlage ${Math.round(pL * 100)} Prozent"><i style="width:${pW * 100}%;background:var(--s1)">${Math.round(pW * 100)} %</i><i style="width:${pD * 100}%;background:var(--mut)">${Math.round(pD * 100)} %</i><i style="width:${pL * 100}%;background:var(--s2)">${Math.round(pL * 100)} %</i></div>
+<div class="pl"><span>Sieg</span><span>Remis</span><span>Niederlage</span></div>
+<div class="scroll"><table><thead><tr><th>Ausgang</th>${cols.map(([l]) => `<th>${l}</th>`).join('')}<th>Ø Pkt</th></tr></thead><tbody>
+<tr><td>jetzt</td>${cols.map(([, k]) => `<td>${c(ref[k][ST])}</td>`).join('')}<td>${ref.e[ST].toFixed(0)}</td></tr>${rows}</tbody></table></div></div>`;
+    }).join('');
+    tick();
+  };
+  setTimeout(step, 30);
+}
+function tick() {
+  const el = document.getElementById('cd'); if (!el) return;
+  const t = Date.parse(el.dataset.t), exact = el.dataset.exact === '1', ms = t - Date.now();
+  if (ms <= 0 && exact) { el.innerHTML = '<b>Läuft gerade oder ist vorbei</b>'; return; }
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, mi = Math.floor(ms / 6e4) % 60, se = Math.floor(ms / 1e3) % 60;
+  el.innerHTML = exact ? `<b>${d}</b><span>Tage</span><b>${h}</b><span>Std.</span><b>${mi}</b><span>Min.</span><b>${se}</b><span>Sek.</span>` : `<b>${Math.max(0, Math.ceil(ms / 864e5))}</b><span>Tage bis zum Spiel</span><small>Anstoßzeit noch nicht bekannt</small>`;
+}
+setInterval(tick, 1000);
+
 function renderAll() { renderHero(); renderTable(); renderHeat(); renderRange(); setStatus(); }
 const dt = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString('de-AT', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
 document.getElementById('stand').textContent = 'Daten vom ' + dt(D.updated || D.stand);
@@ -481,7 +549,7 @@ if (D.backtest && D.backtest.rps) {
   document.getElementById('btlive').innerHTML = `<h3 class="sh">Vergleich mit den Wettquoten</h3><p>Automatisch berechnet mit den Quoten von football-data.co.uk (${esc(b.quoten)}), ${b.n.toLocaleString('de-AT')} Spiele ab ${esc(b.von)}, Stand ${esc(b.berechnet)}.</p><div class="scroll"><table class="bt"><thead><tr><th>Methode</th><th>RPS</th></tr></thead><tbody>${rows.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${c(v)}</td></tr>`).join('')}</tbody></table></div><p>${gap > 0 ? `Die Wettquoten liegen um ${c(gap)} vorne. In ihnen stecken Informationen, die aus Ergebnissen allein nicht ablesbar sind, etwa Verletzungen und Aufstellungen.` : 'Das Modell ist hier mindestens so gut wie die Wettquoten.'}</p>`;
 }
 renderStr(); renderWI(); drawV();
-runSim({}, 10000, S => { base = cur = S; renderAll(); });
+runSim({}, 10000, S => { base = cur = S; renderAll(); renderNext(); });
 }
 let loadedAt = Date.now();
 document.getElementById('reload').addEventListener('click', () => location.reload());

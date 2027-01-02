@@ -70,11 +70,20 @@ E.piProbs = (R, h, a) => {
   return [1 - pAD, pAD - pA, pA];
 };
 // Mittelwert aus Dixon-Coles, Elo und Pi (Namen h, a; Indizes hi, ai für DC)
+E.qrProbs = (R, h, a) => {
+  const q = R.qr, x = q.c + (q.r[h] ?? q.promo) - (q.r[a] ?? q.promo), sg = v => 1 / (1 + Math.exp(-v));
+  const pA = sg(q.t.c1 - q.t.a * x), pAD = sg(q.t.c2 - q.t.a * x);
+  return [1 - pAD, pAD - pA, pA];
+};
+// Mittelwert aus Dixon-Coles, Elo und Pi; falls vorhanden zur Hälfte gemischt mit dem Rating aus Wettquoten
 E.ensProbs = (P, R, hi, ai) => {
   const d = E.probs(P, hi, ai), dc = [d.H, d.D, d.A];
   if (!R) return dc;
   const el = E.eloProbs(R, P.teams[hi], P.teams[ai]), pi = E.piProbs(R, P.teams[hi], P.teams[ai]);
-  return [0, 1, 2].map(k => (dc[k] + el[k] + pi[k]) / 3);
+  const en = [0, 1, 2].map(k => (dc[k] + el[k] + pi[k]) / 3);
+  if (!R.qr) return en;
+  const qr = E.qrProbs(R, P.teams[hi], P.teams[ai]);
+  return [0, 1, 2].map(k => (en[k] + qr[k]) / 2);
 };
 function draw(c, u) { let lo = 0, hi = c.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] < u) lo = m + 1; else hi = m; } return [Math.floor(lo / (MAXG + 1)), lo % (MAXG + 1)]; }
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
